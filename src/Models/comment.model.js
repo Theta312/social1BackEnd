@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const User = require('../Models/user.model.js')
-
+const Post = require('../Models/post.model.js');
 const commentSchema = new mongoose.Schema({
     content: {
         type: String
@@ -8,6 +8,10 @@ const commentSchema = new mongoose.Schema({
     author: {
         type: mongoose.Schema.Types.ObjectId,
         ref: User
+    },
+    post: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: Post
     }
 }, {
     timestamps: true
