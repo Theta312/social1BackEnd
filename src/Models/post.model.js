@@ -5,9 +5,6 @@ const postSchema = new mongoose.Schema({
     content: {
         type: String
     },
-    postImg: {
-        type: String
-    },
     author: {
         type: mongoose.Schema.Types.ObjectId,
         ref: User

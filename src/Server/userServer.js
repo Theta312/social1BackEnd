@@ -1,5 +1,6 @@
 const express = require('express');
 const userRouter = express.Router();
+const upload = require('../middlewares/upload.js')
 const {
     registerUser,
     fetchUser,
@@ -17,7 +18,7 @@ userRouter.param('id', (req,res,next,id) => {
 })
 
 //POST register
-userRouter.post('/register', registerUser);
+userRouter.post('/register',upload.single('profileImg'), registerUser);
 //GET user
 userRouter.get('/user/:id', fetchUser);
 //GET allusers

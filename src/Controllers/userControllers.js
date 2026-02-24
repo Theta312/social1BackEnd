@@ -5,7 +5,8 @@ const registerUser = async(req,res,next) => {
     try {
 
         //if they didnt type in all fields
-        const { username, email, fullname, bio, profileImg } = req.body;
+        const { username, email, fullname, bio } = req.body;
+        const { filename } = req.file;
 
         if (!username || !email || !fullname || !bio) {
             let err = new Error('Please type in all fields to register user');
@@ -30,7 +31,7 @@ const registerUser = async(req,res,next) => {
             email,
             fullName: fullname,
             bio,
-            profileImg,
+            profileImg: `/uploads/${filename}`,
             loggedIn: false
         });
 
