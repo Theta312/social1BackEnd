@@ -1,0 +1,190 @@
+
+const User = require('../Models/user.model.js');
+
+const registerUser = async(req,res,next) => {
+    try {
+
+        //if they didnt type in all fields
+        const { username, email, fullname, bio, profileImg } = req.body;
+
+        if (!username || !email || !fullname || !bio) {
+            let err = new Error('Please type in all fields to register user');
+            err.status = 400;
+            next(err);
+            return;
+        };
+
+        //find if user exist
+        const userFound = await User.findOne({email: email});
+        
+
+        if (userFound) {
+            let err = new Error('User already Exist, try new Email');
+            err.status = 400;
+            next(err);
+            return;
+        };
+        //create user
+        let newUser = await User.create({
+            username,
+            email,
+            fullName: fullname,
+            bio,
+            profileImg,
+            loggedIn: false
+        });
+
+        if (newUser) {
+            res.status(201).json({
+                status: 'Ok',
+                messaage: 'New User has been created!'
+            });
+        } else {
+            let err = new Error('Something went wrong creating the User.');
+            err.status = 500,
+            next(err);
+            return;
+        };
+    } catch(e) {
+        console.log(e);
+    }
+};
+
+const fetchUser = async(req,res,next) => {
+    try {
+        //see if user exist
+        const userFound = await User.findById(req.userId);
+
+        if (userFound) {
+            res.json({
+                status: 'OK',
+                account: userFound
+            })
+        } else {
+            let err = new Error('User with ID does not exist.');
+            err.status = 404;
+            next(err);
+            return;
+        }
+    } catch(e) {
+        console.log(e)
+    }
+};
+
+const loginUser = async(req,res,next) => {
+    try {
+        const { email } = req.body;
+        //see if they exist
+        const userFound = await User.findOne({email: email});
+
+        if (!userFound) {
+            let err = new Error('User with email does not exist.');
+            err.status = 404;
+            next(err);
+            return;
+        };
+
+        let userLoggedIn = await User.findOneAndUpdate({email: email}, {
+            loggedIn: true
+        });
+
+        if (userLoggedIn) {
+            res.json({
+                status: 'OK',
+                message: 'User has Logged in.'
+            })
+        } else {
+            let err = new Error('Something went wrong with logging in');
+            err.status = 500;
+            next(err);
+            return;
+        };
+    } catch(e) {
+        console.log(e)
+    }
+};
+
+const fetchAllUsers = async(req,res,next) => {
+    try {
+        const allUsers = await User.find();
+        res.json({
+            status: 'OK',
+            data: allUsers
+        });
+    } catch(e) {
+        console.log(e)
+    };
+}
+
+const updateUser = async(req,res,next) => {
+    try {
+        const { fullname, bio } = req.body
+        //find if user exist
+        const userFound = await User.findById(req.userId);
+        
+        if (!userFound) {
+            let err = new Error('User does not exist.');
+            err.status = 404;
+            next(err);
+            return;
+        };
+
+        let updatedUser = {}
+
+        if (fullname) {
+            updatedUser.fullName = fullname;
+        };
+
+        if (bio) {
+            updatedUser.bio = bio
+        };
+
+       
+
+        const updatedData = await User.findByIdAndUpdate(req.userId, {$set: updatedUser}, {new: true});
+
+        if (updatedData) {
+            res.json({
+                message: "User has been updated.",
+                account: updatedData
+            })
+        } else {
+            let err = new Error('Unable to update account, something went wrong.');
+            err.status = 500;
+            next(err);
+            return;
+        }
+
+    } catch(e) {
+        console.log(e)
+    }
+};
+
+const deleteUser = async(req,res,next) => {
+    try {
+        //find user based on id and delete it
+        const userDeleted = await User.findByIdAndDelete(req.userId);
+        if (userDeleted) {
+            res.status(204).json({
+                status: "OK",
+                message: "User has been Deleted."
+            })
+        } else {
+            let err = new Error('No user was found to delete');
+            err.status = 404;
+            next(err);
+            return;
+        }
+    } catch(e) {
+        console.log(e)
+    }
+};
+
+module.exports = {
+    registerUser,
+    fetchUser,
+    updateUser,
+    deleteUser,
+    fetchAllUsers,
+    loginUser
+}

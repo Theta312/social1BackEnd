@@ -3,17 +3,21 @@ const mongoose = require('mongoose');
 const userSchema = new mongoose.Schema({
     username: {
         type: String,
-        unique: true
+        unique: true,
+        required: true
     },
     email: {
         type: String,
-        unique: true
+        unique: true,
+        required: true
     },
     fullName: {
-        type: String
+        type: String,
+        required: true
     },
     bio: {
-        type: String
+        type: String,
+        minLength: 10
     },
     profileImg: {
         type: String
