@@ -51,7 +51,7 @@ const fetchAllUsersPosts = async(req,res,next) => {
     try {
         const { author } = req.query
         if (!author) {
-            const allPost = await Post.find();
+            const allPost = await Post.find().populate('author', 'username fullName');
             res.json({
                 status: 'OK',
                 data: allPost
@@ -60,7 +60,7 @@ const fetchAllUsersPosts = async(req,res,next) => {
         }
 
 
-        const allUsersPost = await Post.find( {author} );
+        const allUsersPost = await Post.find( {author} ).populate('author', 'username fullName');
         res.json({
             status: 'OK',
             data: allUsersPost
