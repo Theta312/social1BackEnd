@@ -1,0 +1,127 @@
+
+const User = require('../Models/user.model.js');
+const Post = require('../Models/post.model.js');
+
+
+
+
+const createPost = async(req,res,next) => {
+    try {
+        //if they didnt type in all fields
+        const { content, author, likes } = req.body;
+        
+
+        if (!content) {
+            let err = new Error('Please type in all fields.');
+            err.status = 400;
+            next(err);
+            return;
+        };
+
+        const user = User.findById(author);
+        if (!user) {
+            let err = new Error('User does not exist');
+            err.status = 404;
+            next(err);
+            return;
+        };
+        //create post
+        let newPost = await Post.create({
+            content,
+            author
+        });
+
+        if (newPost) {
+            res.status(201).json({
+                status: 'Ok',
+                messaage: 'New Post has been created!'
+            });
+        } else {
+            let err = new Error('Something went wrong creating the Post.');
+            err.status = 500,
+                next(err);
+            return;
+        };
+    } catch (e) {
+        console.log(e)
+    }
+};
+
+const fetchAllUsersPosts = async(req,res,next) => {
+    try {
+        const { author } = req.query
+        if (!author) {
+            const allPost = await Post.find();
+            res.json({
+                status: 'OK',
+                data: allPost
+            });
+            return;
+        }
+
+
+        const allUsersPost = await Post.find( {author} );
+        res.json({
+            status: 'OK',
+            data: allUsersPost
+        })
+    } catch(e) {
+        console.log(e)
+    }
+};
+
+const updatePost = async(req,res,next) => {
+    try {
+        const { content } = req.body;
+        
+
+        const postFound = await Post.findByIdAndUpdate(req.postId, {content: content});
+                
+        if (!postFound) {
+            let err = new Error('Post does not exist.');
+            err.status = 404;
+            next(err);
+            return;
+        } else {
+            res.json({
+                status: 'OK',
+                message: "Post has been updated."
+            })
+        }
+        
+
+
+    } catch(e) {
+        console.log(e)
+    }
+};
+
+const deletePost = async(req,res,next) => {
+    try {
+        const postDeleted = await Post.findByIdAndDelete(req.postId);
+        if (postDeleted) {
+            res.status(204).json({
+                status: "OK",
+                message: "Post has been Deleted."
+            })
+        } else {
+            let err = new Error('No post was found to delete');
+            err.status = 404;
+            next(err);
+            return;
+        }
+    } catch(e) {
+        console.log(e)
+    }
+};
+
+
+
+
+module.exports = {
+    createPost,
+    fetchAllUsersPosts, 
+    updatePost, 
+    deletePost,
+    
+}

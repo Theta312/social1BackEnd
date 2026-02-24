@@ -13,7 +13,6 @@ const postRouter = require('../Server/postServer.js');
 //------middleware
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '..', '..', 'uploads')))
-
 //app.use(express.urlencoded({ extended: false }))
 app.use(morgan('dev'));
 
@@ -27,7 +26,7 @@ app.get('/', (req,res,next) => {
 
 //------routes
 app.use('/', userRouter)
-
+app.use('/', postRouter);
 
 
 

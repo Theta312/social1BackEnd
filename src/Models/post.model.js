@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
-const User = require('../Models/user.model.js')
+const User = require('../Models/user.model.js');
+
 
 const postSchema = new mongoose.Schema({
     content: {
@@ -7,7 +8,8 @@ const postSchema = new mongoose.Schema({
     },
     author: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: User
+        ref: User,
+        required: true
     },
     likes: [
         {
