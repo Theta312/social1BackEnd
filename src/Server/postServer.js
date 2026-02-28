@@ -5,7 +5,7 @@ const {
     fetchAllUsersPosts, 
     updatePost, 
     deletePost,
-    
+    togglePostLikes
 } = require('../Controllers/postControllers.js');
 
 
@@ -21,6 +21,8 @@ postRouter.param('id', (req,res,next,id) => {
 
 //POST createpost use query param
 postRouter.post('/posts', createPost);
+//POST for likes
+postRouter.post('/posts/:id/like-toggle', togglePostLikes);
 //GET allpost for a user
 postRouter.get('/posts', fetchAllUsersPosts);
 //PATCH updatepost

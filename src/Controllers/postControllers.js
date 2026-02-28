@@ -18,7 +18,7 @@ const createPost = async(req,res,next) => {
             return;
         };
 
-        const user = User.findById(author);
+        const user = await User.findById(author);
         if (!user) {
             let err = new Error('User does not exist');
             err.status = 404;
@@ -115,6 +115,14 @@ const deletePost = async(req,res,next) => {
     }
 };
 
+const togglePostLikes = async(req,res,next) => {
+    try {
+
+    } catch(e) {
+        console.log(e)
+    }
+}
+
 
 
 
@@ -123,5 +131,5 @@ module.exports = {
     fetchAllUsersPosts, 
     updatePost, 
     deletePost,
-    
+    togglePostLikes
 }
