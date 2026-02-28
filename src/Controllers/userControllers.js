@@ -86,13 +86,13 @@ const loginUser = async(req,res,next) => {
         };
 
         let userLoggedIn = await User.findOneAndUpdate({email: email}, {
-            loggedIn: true
+            loggedIn: !userFound.loggedIn
         });
 
         if (userLoggedIn) {
             res.json({
                 status: 'OK',
-                message: 'User has Logged in.'
+                message: `User ${userFound.loggedIn ? 'has logged out' : 'has logged in'}`
             })
         } else {
             let err = new Error('Something went wrong with logging in');
