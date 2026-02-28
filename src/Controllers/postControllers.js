@@ -51,7 +51,7 @@ const fetchAllUsersPosts = async(req,res,next) => {
     try {
         const { author } = req.query
         if (!author) {
-            const allPost = await Post.find().populate('author', 'username fullName');
+            const allPost = await Post.find().populate('author', 'username fullName').populate('likes', "username");
             res.json({
                 status: 'OK',
                 data: allPost
@@ -117,6 +117,23 @@ const deletePost = async(req,res,next) => {
 
 const togglePostLikes = async(req,res,next) => {
     try {
+        const id = req.postId;
+        const { userId } = req.body;
+        const findPost = await Post.findById(id).populate("userId", "username fullname");
+        if (!findPost) {
+            let err = new Error('Post does not exist');
+            err.status = 404;
+            next(err);
+            return;
+        };
+
+        findPost.likes.push(userId);
+        await findPost.save();
+
+        res.json({
+            status: "OK",
+            message: "User has been added to likes array for post"
+        });
 
     } catch(e) {
         console.log(e)
