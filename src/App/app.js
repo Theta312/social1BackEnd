@@ -6,7 +6,7 @@ const path = require('path');
 //------import routes
 const userRouter = require('../Server/userServer.js');
 const postRouter = require('../Server/postServer.js');
-
+const commentRouter = require('../Server/commentServer.js');
 
 
 
@@ -27,7 +27,7 @@ app.get('/', (req,res,next) => {
 //------routes
 app.use('/', userRouter)
 app.use('/', postRouter);
-
+app.use('/', commentRouter);
 
 
 

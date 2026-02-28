@@ -8,7 +8,7 @@ const Post = require('../Models/post.model.js');
 const createPost = async(req,res,next) => {
     try {
         //if they didnt type in all fields
-        const { content, author, likes } = req.body;
+        const { content, author } = req.body;
         
 
         if (!content) {
