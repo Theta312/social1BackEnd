@@ -10,6 +10,11 @@ const {
     loginUser
 } = require('../Controllers/userControllers.js');
 
+const {
+    isAuthenticated,
+    isAuthorized
+} = require('../middleware/authMiddleware.js')
+
 userRouter.param('id', (req,res,next,id) => {
     if (id) {
         req.userId = id;
@@ -20,14 +25,14 @@ userRouter.param('id', (req,res,next,id) => {
 //POST register
 userRouter.post('/register',upload.single('profileImg'), registerUser);
 //GET user
-userRouter.get('/user/:id', fetchUser);
+userRouter.get('/user/:id',isAuthenticated, fetchUser);
 //GET allusers
-userRouter.get('/users', fetchAllUsers);
+userRouter.get('/users', isAuthenticated, isAuthorized('admin'), fetchAllUsers);
 //PATCH loginuser
 userRouter.patch('/user/login', loginUser);
 //PATCH updateUser
-userRouter.patch('/user/:id', updateUser);
+userRouter.patch('/user/:id', isAuthenticated, updateUser);
 //DELETE user
-userRouter.delete('/user/:id', deleteUser);
+userRouter.delete('/user/:id', isAuthenticated, deleteUser);
 
 module.exports = userRouter;

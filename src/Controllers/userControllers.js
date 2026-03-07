@@ -7,7 +7,7 @@ const registerUser = async(req,res,next) => {
     try {
 
         //if they didnt type in all fields
-        const { username, email, fullname, bio, password } = req.body;
+        const { username, email, fullname, bio, password, role } = req.body;
         const { filename } = req.file;
 
         if (!username || !email || !fullname || !bio) {
@@ -39,7 +39,8 @@ const registerUser = async(req,res,next) => {
             bio,
             profileImg: `/uploads/${filename}`,
             password: hashPasword,
-            loggedIn: false
+            loggedIn: false,
+            role
         });
 
         if (newUser) {

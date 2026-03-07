@@ -29,6 +29,10 @@ const userSchema = new mongoose.Schema({
     },
     loggedIn: {
         type: Boolean
+    },
+    role: {
+        type: String,
+        enum: ['user', 'admin']
     }
 }, {
     timestamps: true
