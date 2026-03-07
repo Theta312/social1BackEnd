@@ -23,15 +23,15 @@ commentRouter.param('id', (req,res,next,id) => {
 
 
 //POST createComment use query param
-commentRouter.post('/comments', createComment)
+commentRouter.post('/comments',isAuthenticated, createComment)
 //GET allComments 
-commentRouter.get('/comments', fetchAllUsersComments);
+commentRouter.get('/comments', isAuthenticated, fetchAllUsersComments);
 //GET ALL comments for a user
-commentRouter.get('/comments', fetchUsersComments);
+commentRouter.get('/comments',isAuthenticated, isAuthorized('admin'), fetchUsersComments);
 //PATCH updateComment
-commentRouter.patch('/comments/:id', updateComment);
+commentRouter.patch('/comments/:id', isAuthenticated, updateComment);
 //DELETE deleteComment
-commentRouter.delete('/comments/:id', deleteComment);
+commentRouter.delete('/comments/:id', isAuthenticated, deleteComment);
 
 
 
