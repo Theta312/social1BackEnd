@@ -103,16 +103,19 @@ const loginUser = async(req,res,next) => {
 
         let userLoggedIn = await User.findOneAndUpdate({email: email}, {
             loggedIn: !userFound.loggedIn
-        });
+        }, { returnDocument: 'after' });
 
         let userInfo = {
-            name: userFound.fullName,
-            email: userFound.email,
-            username: userFound.username,
-            loggedIn: userFound.loggedIn
+            name: userLoggedIn.fullName,
+            email: userLoggedIn.email,
+            username: userLoggedIn.username,
+            role: userLoggedIn.role,
+            loggedIn: userLoggedIn.loggedIn
         };
 
-        const token = jwt.sign(userInfo, process.env.SECRET_KEY, {
+        console.log(userInfo)
+
+        const token = jwt.sign( userInfo, process.env.SECRET_KEY, {
             expiresIn: 24*60*60
         })
 
