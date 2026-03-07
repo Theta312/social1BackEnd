@@ -25,7 +25,7 @@ postRouter.param('id', (req,res,next,id) => {
 postRouter.use(isAuthenticated);
 
 
-//POST createpost use query param
+//POST createpost 
 postRouter.post('/posts', createPost);
 //POST for likes
 postRouter.post('/posts/:id/like-toggle', togglePostLikes);

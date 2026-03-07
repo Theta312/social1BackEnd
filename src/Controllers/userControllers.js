@@ -203,7 +203,7 @@ const deleteUser = async(req,res,next) => {
         const userFound = await User.findById(req.userId);
 
         if (userFound.email !== req.user.email) {
-            let err = new Error('You are not allowed to update this account.');
+            let err = new Error('You are not allowed to delete this account.');
             err.status = 401;
             next(err);
             return;
