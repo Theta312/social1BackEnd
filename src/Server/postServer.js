@@ -5,10 +5,14 @@ const {
     fetchAllUsersPosts, 
     updatePost, 
     deletePost,
-    togglePostLikes
+    togglePostLikes,
+    fetchUsersPost
 } = require('../Controllers/postControllers.js');
 
-
+const { 
+    isAuthenticated,
+    isAuthorized
+} = require('../middleware/authMiddleware.js');
 
 
 postRouter.param('id', (req,res,next,id) => {
@@ -20,15 +24,17 @@ postRouter.param('id', (req,res,next,id) => {
 
 
 //POST createpost use query param
-postRouter.post('/posts', createPost);
+postRouter.post('/posts',isAuthenticated, createPost);
 //POST for likes
-postRouter.post('/posts/:id/like-toggle', togglePostLikes);
-//GET allpost for a user
-postRouter.get('/posts', fetchAllUsersPosts);
+postRouter.post('/posts/:id/like-toggle', isAuthenticated, togglePostLikes);
+//GET allpost for users
+postRouter.get('/posts',isAuthenticated, isAuthorized("admin"), fetchAllUsersPosts);
+//GET all posts of a user
+postRouter.get('/post',isAuthenticated, fetchUsersPost);
 //PATCH updatepost
-postRouter.patch('/posts/:id', updatePost);
+postRouter.patch('/posts/:id',isAuthenticated, updatePost);
 //DELETE deletepost
-postRouter.delete('/posts/:id', deletePost);
+postRouter.delete('/posts/:id',isAuthenticated, deletePost);
 
 
 

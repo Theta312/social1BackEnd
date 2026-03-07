@@ -49,21 +49,14 @@ const createPost = async(req,res,next) => {
 
 const fetchAllUsersPosts = async(req,res,next) => {
     try {
-        const { author } = req.query
-        if (!author) {
-            const allPost = await Post.find().populate('author', 'username fullName').populate('likes', "username");
-            res.json({
-                status: 'OK',
-                data: allPost
-            });
-            return;
-        };
-
-        const allUsersPost = await Post.find( {author} ).populate('author', 'username fullName');
+        
+        const allPost = await Post.find().populate('author', 'username fullName').populate('likes', "username");
         res.json({
             status: 'OK',
-            data: allUsersPost
-        })
+            data: allPost
+        });
+            
+        
     } catch(e) {
         console.log(e)
     }
@@ -145,6 +138,19 @@ const togglePostLikes = async(req,res,next) => {
     }
 }
 
+const fetchUsersPost = async(req,res,next) => {
+    try {
+        const { author } = req.query
+        const allUsersPost = await Post.find( {author} ).populate('author', 'username fullName');
+        res.json({
+            status: 'OK',
+            data: allUsersPost
+        })
+    } catch(e) {
+        console.log(e)
+    }
+}
+
 
 
 
@@ -153,5 +159,6 @@ module.exports = {
     fetchAllUsersPosts, 
     updatePost, 
     deletePost,
-    togglePostLikes
+    togglePostLikes,
+    fetchUsersPost
 }
