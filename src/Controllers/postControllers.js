@@ -25,6 +25,14 @@ const createPost = async(req,res,next) => {
             next(err);
             return;
         };
+
+        if (user.email !== req.user.email) {
+            let err = new Error('You are not allowed to post for this user.');
+            err.status = 401;
+            next(err);
+            return;
+        }
+
         //create post
         let newPost = await Post.create({
             content,
@@ -65,7 +73,16 @@ const fetchAllUsersPosts = async(req,res,next) => {
 const updatePost = async(req,res,next) => {
     try {
         const { content } = req.body;
-        
+
+        //make sure only the author of this post can update it
+        const { author } = await Post.findById(req.postId);
+        const user = await User.findById(author);
+        if (req.user.email !== user.email) {
+            let err = new Error('You are not allowed to update this users post');
+            err.status = 401;
+            next(err);
+            return;
+        }
 
         const postFound = await Post.findByIdAndUpdate(req.postId, {content: content});
                 
@@ -90,6 +107,18 @@ const updatePost = async(req,res,next) => {
 
 const deletePost = async(req,res,next) => {
     try {
+
+        //make sure only user of said post can delete it
+        const { author } = await Post.findById(req.postId);
+        const user = await User.findById(author);
+        if (req.user.email !== user.email) {
+            let err = new Error('You are not allowed to delete this users post');
+            err.status = 401;
+            next(err);
+            return;
+        }
+
+
         const postDeleted = await Post.findByIdAndDelete(req.postId);
         if (postDeleted) {
             res.status(204).json({

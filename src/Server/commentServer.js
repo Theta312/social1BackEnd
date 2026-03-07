@@ -20,18 +20,18 @@ commentRouter.param('id', (req,res,next,id) => {
     }
 });
 
-
+commentRouter.use(isAuthenticated);
 
 //POST createComment use query param
-commentRouter.post('/comments',isAuthenticated, createComment)
+commentRouter.post('/comments', createComment)
 //GET allComments 
-commentRouter.get('/comments', isAuthenticated, fetchAllUsersComments);
+commentRouter.get('/comments', fetchAllUsersComments);
 //GET ALL comments for a user
-commentRouter.get('/comments',isAuthenticated, isAuthorized('admin'), fetchUsersComments);
+commentRouter.get('/comments', isAuthorized('admin'), fetchUsersComments);
 //PATCH updateComment
-commentRouter.patch('/comments/:id', isAuthenticated, updateComment);
+commentRouter.patch('/comments/:id', updateComment);
 //DELETE deleteComment
-commentRouter.delete('/comments/:id', isAuthenticated, deleteComment);
+commentRouter.delete('/comments/:id', deleteComment);
 
 
 

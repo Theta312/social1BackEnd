@@ -22,19 +22,21 @@ postRouter.param('id', (req,res,next,id) => {
     }
 });
 
+postRouter.use(isAuthenticated);
+
 
 //POST createpost use query param
-postRouter.post('/posts',isAuthenticated, createPost);
+postRouter.post('/posts', createPost);
 //POST for likes
-postRouter.post('/posts/:id/like-toggle', isAuthenticated, togglePostLikes);
+postRouter.post('/posts/:id/like-toggle', togglePostLikes);
 //GET allpost for users
-postRouter.get('/posts',isAuthenticated, isAuthorized("admin"), fetchAllUsersPosts);
+postRouter.get('/posts', isAuthorized("admin"), fetchAllUsersPosts);
 //GET all posts of a user
-postRouter.get('/post',isAuthenticated, fetchUsersPost);
+postRouter.get('/post', fetchUsersPost);
 //PATCH updatepost
-postRouter.patch('/posts/:id',isAuthenticated, updatePost);
+postRouter.patch('/posts/:id', updatePost);
 //DELETE deletepost
-postRouter.delete('/posts/:id',isAuthenticated, deletePost);
+postRouter.delete('/posts/:id', deletePost);
 
 
 

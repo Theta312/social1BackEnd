@@ -113,8 +113,6 @@ const loginUser = async(req,res,next) => {
             loggedIn: userLoggedIn.loggedIn
         };
 
-        console.log(userInfo)
-
         const token = jwt.sign( userInfo, process.env.SECRET_KEY, {
             expiresIn: 24*60*60
         })
@@ -161,6 +159,12 @@ const updateUser = async(req,res,next) => {
             return;
         };
 
+        if (userFound.email !== req.user.email) {
+            let err = new Error('You are not allowed to update this account.');
+            err.status = 401;
+            next(err)
+        }
+
         let updatedUser = {}
 
         if (fullname) {
@@ -173,7 +177,7 @@ const updateUser = async(req,res,next) => {
 
        
 
-        const updatedData = await User.findByIdAndUpdate(req.userId, {$set: updatedUser}, {new: true});
+        const updatedData = await User.findByIdAndUpdate(req.userId, {$set: updatedUser}, {returnDocument: 'after'});
 
         if (updatedData) {
             res.json({
@@ -194,13 +198,26 @@ const updateUser = async(req,res,next) => {
 
 const deleteUser = async(req,res,next) => {
     try {
+        
+        //find to see if user making the req and user being passed in are the same
+        const userFound = await User.findById(req.userId);
+
+        if (userFound.email !== req.user.email) {
+            let err = new Error('You are not allowed to update this account.');
+            err.status = 401;
+            next(err);
+            return;
+        }
+
         //find user based on id and delete it
         const userDeleted = await User.findByIdAndDelete(req.userId);
+
         if (userDeleted) {
             res.status(204).json({
                 status: "OK",
                 message: "User has been Deleted."
-            })
+            });
+            return;
         } else {
             let err = new Error('No user was found to delete');
             err.status = 404;
