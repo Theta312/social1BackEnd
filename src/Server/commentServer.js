@@ -4,8 +4,13 @@ const {
     createComment,
     fetchAllUsersComments, 
     updateComment, 
-    deleteComment
-} = require('../Controllers/commentControllers.js')
+    deleteComment,
+    fetchUsersComments
+} = require('../Controllers/commentControllers.js');
+const {
+    isAuthenticated,
+    isAuthorized
+} = require('../middleware/authMiddleware.js');
 
 
 commentRouter.param('id', (req,res,next,id) => {
@@ -19,8 +24,10 @@ commentRouter.param('id', (req,res,next,id) => {
 
 //POST createComment use query param
 commentRouter.post('/comments', createComment)
-//GET allComments for a user
+//GET allComments 
 commentRouter.get('/comments', fetchAllUsersComments);
+//GET ALL comments for a user
+commentRouter.get('/comments', fetchUsersComments);
 //PATCH updateComment
 commentRouter.patch('/comments/:id', updateComment);
 //DELETE deleteComment

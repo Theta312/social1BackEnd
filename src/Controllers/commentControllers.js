@@ -49,21 +49,11 @@ const createComment = async(req,res,next) => {
 
 const fetchAllUsersComments = async(req,res,next) => {
     try {
-        const { postId } = req.query
-        if (!postId) {
             const allComments = await Comment.find().populate('author', 'username fullName').populate('post', "content");
             res.json({
                 status: 'OK',
                 data: allComments
             });
-            return;
-        };
-
-        const allPostComments = await Comment.find( {post: postId} ).populate('author', 'username fullName').populate('post', "content");
-        res.json({
-            status: 'OK',
-            data: allPostComments
-        })
     } catch(e) {
         console.log(e)
     }
@@ -114,6 +104,16 @@ const deleteComment = async(req,res,next) => {
     }
 };
 
+const fetchUsersComments = async(req,res,next) => {
+    const { postId } = req.query
+
+    const allPostComments = await Comment.find( {post: postId} ).populate('author', 'username fullName').populate('post', "content");
+        res.json({
+            status: 'OK',
+            data: allPostComments
+        })
+};
+
 
 
 
@@ -124,5 +124,5 @@ module.exports = {
     fetchAllUsersComments, 
     updateComment, 
     deleteComment,
-    
+    fetchUsersComments
 }
