@@ -22,6 +22,11 @@ const userSchema = new mongoose.Schema({
     profileImg: {
         type: String
     },
+    password: {
+        type: String,
+        unique: true,
+        required: true
+    },
     loggedIn: {
         type: Boolean
     }

@@ -1,11 +1,13 @@
 
 const User = require('../Models/user.model.js');
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 
 const registerUser = async(req,res,next) => {
     try {
 
         //if they didnt type in all fields
-        const { username, email, fullname, bio } = req.body;
+        const { username, email, fullname, bio, password } = req.body;
         const { filename } = req.file;
 
         if (!username || !email || !fullname || !bio) {
@@ -25,6 +27,10 @@ const registerUser = async(req,res,next) => {
             next(err);
             return;
         };
+
+        //incrypt password
+        const hashPasword = await bcrypt.hash(password, 10);
+
         //create user
         let newUser = await User.create({
             username,
@@ -32,6 +38,7 @@ const registerUser = async(req,res,next) => {
             fullName: fullname,
             bio,
             profileImg: `/uploads/${filename}`,
+            password: hashPasword,
             loggedIn: false
         });
 
@@ -74,7 +81,7 @@ const fetchUser = async(req,res,next) => {
 
 const loginUser = async(req,res,next) => {
     try {
-        const { email } = req.body;
+        const { email, password } = req.body;
         //see if they exist
         const userFound = await User.findOne({email: email});
 
@@ -85,14 +92,34 @@ const loginUser = async(req,res,next) => {
             return;
         };
 
+        //compare passwords
+        let correctPassword = await bcrypt.compare(password, userFound.password);
+        if (!correctPassword) {
+            let err = new Error('Wrong password, please retype password');
+            err.status = 400;
+            next(err)
+        }
+
         let userLoggedIn = await User.findOneAndUpdate({email: email}, {
             loggedIn: !userFound.loggedIn
         });
 
+        let userInfo = {
+            name: userFound.fullName,
+            email: userFound.email,
+            username: userFound.username,
+            loggedIn: userFound.loggedIn
+        };
+
+        const token = jwt.sign(userInfo, process.env.SECRET_KEY, {
+            expiresIn: 24*60*60
+        })
+
         if (userLoggedIn) {
             res.json({
                 status: 'OK',
-                message: `User ${userFound.loggedIn ? 'has logged out' : 'has logged in'}`
+                message: `User ${userFound.loggedIn ? 'has logged out' : 'has logged in'}`,
+                token
             })
         } else {
             let err = new Error('Something went wrong with logging in');
