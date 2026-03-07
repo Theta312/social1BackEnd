@@ -62,7 +62,7 @@ const registerUser = async(req,res,next) => {
 const fetchUser = async(req,res,next) => {
     try {
         //see if user exist
-        const userFound = await User.findById(req.userId);
+        const userFound = await User.findById(req.userId).select('username fullName profileImg bio');
 
         if (userFound) {
             res.json({
@@ -136,7 +136,7 @@ const loginUser = async(req,res,next) => {
 
 const fetchAllUsers = async(req,res,next) => {
     try {
-        const allUsers = await User.find();
+        const allUsers = await User.find().select('username fullName profileImg bio');
         res.json({
             status: 'OK',
             data: allUsers

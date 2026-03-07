@@ -17,13 +17,24 @@ const createComment = async(req,res,next) => {
             return;
         };
 
-        const user = await Post.findById(postId);
-        if (!user) {
+        const post = await Post.findById(postId);
+
+        if (!post) {
             let err = new Error('Post does not exist');
             err.status = 404;
             next(err);
             return;
         };
+
+        // //make sure comment is being commented by the same person
+        const user = await User.findById(author)
+        if (user.email !== req.user.email) {
+            let err = new Error('You are not allowed to comment for this user.');
+            err.status = 401;
+            next(err);
+            return;
+        }
+
         //create post
         let newComment = await Comment.create({
             content,
@@ -62,7 +73,16 @@ const fetchAllUsersComments = async(req,res,next) => {
 const updateComment = async(req,res,next) => {
     try {
         const { content } = req.body;
-        
+        //make sure that comment is being updated by the person who commented it
+        const { author } = await Comment.findById(req.commentId);
+        const findAuthor = await User.findById(author);
+        if (findAuthor.email !== req.user.email) {
+            let err = new Error('You are not allowed to comment for this account');
+            err.status = 401;
+            next(err);
+            return;
+        }
+
 
         const commentFound = await Comment.findByIdAndUpdate(req.commentId, {content: content});
                 
